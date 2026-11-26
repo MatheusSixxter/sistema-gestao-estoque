@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+
+{% block title %}
+    SGE - Home
+{% endblock %}
+
+{% block content %}
+
+<!-- Cabeçalho Centralizado e Totalmente Responsivo -->
+<div class="container-fluid mt-0 mb-4 py-2 bg-dark text-white rounded shadow-sm text-center">
+    <!-- fs-4 no celular, fs-2 em telas médias/grandes -->
+    <h1 class="fs-4 fs-md-2 fw-bold text-uppercase mb-1" style="letter-spacing: 1px;">
+        Sistema de Gestão - Dashboard
+    </h1>
+    <!-- O texto do subtítulo diminui ligeiramente em telas pequenas -->
+    <p class="text-muted mb-0 small text-wrap">
+        Painel Central de Controle de Estoque e Vendas
+    </p>
+</div>
+
+
+
+<!-- Métricas de Produtos -->
+{% if perms.products.view_product and perms.inflows.view_inflow %}
+    <div class="mb-3"> 
+        <h4 class="fw-semibold mb-1">
+            Métricas de Produtos 
+            </h4> 
+            <hr class="mt-2"> 
+        </div>
+        {% include 'components/_products_metrics.html' %}
+{% endif %}
+
+
+<div class="mb-4"></div> <!-- DIVIDIR UM POUCO O ESPAÇO ENTRE ELES -->
+
+<!-- Métricas de Vendas -->
+{% if perms.outflows.view_outflow %}
+    <div class="mb-3"> 
+        <h4 class="fw-semibold mb-1">
+            Métricas de Vendas
+            </h4> 
+            <hr class="mt-2"> 
+        </div>
+        {% include 'components/_sales_metrics.html' %}
+{% endif %}
+
+
+
+
+
+
+
+ <!-- ChartJs para os gráficos -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- ChartJs importado -->
+
+
+                                   
+
+
+                                   <!-- GRÁFICO DE VENDAS -->
+
+{% if perms.outflows.view_outflow %}
+    <div class="row mt-4 justify-content-center"> <!-- Linha-->
+
+        <div class="col-md-6 text-center"> <!-- Coluna para um gráfico de Valor de Vendas-->
+            <h5 class="text-center mb-3">Valor de Vendas (Últimos 7 Dias)</h5>
+            <canvas id="dailySalesChart"></canvas>
+        </div>
+
+        <div class="col-md-6 text-center"> <!-- Coluna para um gráfico de Quantidade de Vendas-->
+            <h5 class="text-center mb-3">Quantidade de Vendas Diárias</h5>
+            <canvas id="dailySalesQuantityChart"></canvas>
+        </div>
+
+    </div>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var dailySalesData = JSON.parse('{{ daily_sales_data|safe }}');
+            var dailySalesQuantityData = JSON.parse('{{ daily_sales_quantity_data|safe }}');
+
+
+
+            // Primeiro Gráfico de daily_sales_data Calculo de vendas (ultimos 7 dias):
+            var ctxDailySales = document.getElementById('dailySalesChart').getContext('2d');
+            var dailySalesChart = new Chart(ctxDailySales, {
+                type: 'line',
+                data: {
+                    labels: dailySalesData.dates,
+                    datasets: [{
+                        label: 'Valor em vendas',
+                        data: dailySalesData.values,
+                        fill: false,
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 2,
+                        tension: 0.5
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }); 
+
+
+
+            // Segundo Gráfico de daily_sales_quantity_data Calculo de Qnt de vendas diárias:
+            var ctxDailySalesQuantity = document.getElementById('dailySalesQuantityChart').getContext('2d');
+            var dailySalesQuantityChart = new Chart(ctxDailySalesQuantity, {
+                type: 'bar',
+                data: {
+                    labels: dailySalesQuantityData.dates,
+                    datasets: [{
+                        label: 'Quantidade de Vendas',
+                        data: dailySalesQuantityData.values,
+                        backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                    }
+                }
+            }
+        }); 
+
+        }); 
+                
+        </script>
+{% endif %}
+
+
+
+
+
+                                       <!-- GRAFICO DE PRODUTOS -->
+
+{% if perms.products.view_product %}
+        <!-- Container principal para alinhar as duas colunas lado a lado -->
+    <div class="row mt-4 justify-content-center"> 
+
+        <!-- Coluna da Esquerda: Categorias -->
+        <div class="col-md-5 text-center mb-4"> 
+            <h5 class="mb-3">Produtos por Categoria</h5>
+            <!-- Container controlado para o gráfico não quebrar o layout -->
+            <div style="position: relative; max-width: 360px; margin: 0 auto;">
+                <canvas id="productByCategoryChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Coluna da Direita: Marcas -->
+        <div class="col-md-5 text-center mb-4"> 
+            <h5 class="mb-3">Produtos por Marca</h5>
+            <div style="position: relative; max-width: 360px; margin: 0 auto;">
+                <canvas id="productByBrandChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {  
+        // Garante que se o Django enviar vazio, o JSON não quebre o JS
+        var productCountByCategory = JSON.parse('{{ product_count_by_category|safe }}' || '{}');
+        var productCountByBrand = JSON.parse('{{ product_count_by_brand|safe }}' || '{}');
+
+        // Configuração do Gráfico de Categorias
+        var ctxCategory = document.getElementById('productByCategoryChart').getContext('2d');
+        new Chart(ctxCategory, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(productCountByCategory),
+                datasets: [{
+                    data: Object.values(productCountByCategory),
+                    backgroundColor: ['#ff6384', '#36a2eb', '#cc65fe', '#ffce56', '#4bc0c0'], // Cores padrão caso queira exibir
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false // Oculta a legenda interna se preferir
+                    }
+                }
+            }
+        });
+
+        // Configuração do Gráfico de Marcas
+        var ctxBrand = document.getElementById('productByBrandChart').getContext('2d');
+        new Chart(ctxBrand, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(productCountByBrand),
+                datasets: [{
+                    data: Object.values(productCountByBrand),
+                    backgroundColor: ['#ff6384', '#36a2eb', '#cc65fe', '#ffce56', '#4bc0c0'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    });
+    </script>
+{% endif %}
+
+
+
+{% endblock %}
+
+
+
+
+

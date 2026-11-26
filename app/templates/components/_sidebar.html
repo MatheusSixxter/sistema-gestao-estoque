@@ -1,0 +1,135 @@
+<div class="col-auto px-0 bg-dark">
+
+  <div class="d-flex flex-column align-items-center align-items-sm-start px-3 pt-2 text-white">
+
+    <button class="btn btn-dark d-block d-sm-none mb-3"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#menuCollapse"
+      aria-expanded="false"
+      aria-controls="menuCollapse">
+
+      <i class="bi bi-list fs-4"></i>
+
+    </button>
+
+    <div class="collapse d-sm-block" id="menuCollapse">
+
+      <ul class="nav flex-column align-items-start" id="menu">
+
+        <!-- Dashboard -->
+        <li>
+          <a href="{% url 'dashboards' %}" class="nav-link px-0 align-middle">
+            <i class="bi bi-speedometer2 fs-4"></i>
+            <span class="ms-1">Dashboard</span>
+          </a>
+        </li>
+
+        <!-- Fornecedores -->
+          {% if perms.suppliers.view_supplier %}
+            <li>
+              <a href="{% url 'suppliers_list' %}" class="nav-link px-0 align-middle">
+                <i class="bi bi-truck fs-4"></i>
+                <span class="ms-1">Fornecedores</span>
+              </a>
+            </li>
+          {% endif %}
+
+
+        <!-- Marcas -->
+        {% if perms.brands.view_brand %}
+          <li>
+            <a href="{% url 'brands_list' %}" class="nav-link px-0 align-middle">
+              <i class="bi bi-shop fs-4"></i>
+              <span class="ms-1">Marcas</span>
+            </a>
+          </li>
+        {% endif %}
+
+
+        <!-- Categorias -->
+        {% if perms.categories.view_category %}
+          <li>
+            <a href="{% url 'categories_list' %}" class="nav-link px-0 align-middle">
+              <i class="bi bi-tags fs-4"></i>
+              <span class="ms-1">Categorias</span>
+            </a>
+          </li>
+        {% endif %}
+
+
+        <!-- Produtos -->
+        {% if perms.products.view_product %}
+          <li>
+            <a href="{% url 'products_list' %}" class="nav-link px-0 align-middle">
+              <i class="bi bi-box-seam fs-4"></i>
+              <span class="ms-1">Produtos</span>
+            </a>
+          </li>
+        {% endif %}
+
+        <!-- Entradas -->
+        {% if perms.inflows.view_inflow %}
+          <li>
+            <a href="{% url 'inflows_list' %}" class="nav-link px-0 align-middle">
+              <i class="bi bi-arrow-down-left-square fs-4"></i>
+              <span class="ms-1">Entradas</span>
+            </a>
+          </li>
+        {% endif %}
+
+        <!-- Saídas -->
+        {% if perms.outflows.view_outflow %}
+          <li>
+            <a href="{% url 'outflows_list' %}" class="nav-link px-0 align-middle">
+              <i class="bi bi-arrow-up-right-square fs-4"></i>
+              <span class="ms-1">Saídas</span>
+            </a>
+          </li>
+        {% endif %}
+
+        <!-- Separador -->
+<li class="w-100">
+    <hr class="text-secondary my-3">
+</li>
+
+<!-- Usuário logado -->
+{% if user.is_authenticated %}
+
+<li class="mb-2">
+    <div class="nav-link px-0 align-middle">
+        <i class="bi bi-person-circle fs-4"></i>
+        <span class="ms-1">
+            Olá, {{ user.get_full_name|default:user.username }}!
+        </span>
+    </div>
+</li>
+
+{% endif %}
+
+
+        {% if user.is_authenticated %}
+        <!-- Logout -->
+        <li class="nav-item">
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="nav-link px-0 align-middle border-0 bg-transparent">
+                    <i class="bi bi-box-arrow-right fs-4"></i>
+                    <span class="ms-1">Sair</span>
+                </button>
+            </form>
+        </li>
+
+        {% endif %}
+
+      </ul>
+
+    </div>
+
+    <hr>
+
+  </div>
+
+</div>

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="display-6 mb-1">Detalhes do Produto</h3>
+            <p class="text-muted mb-0">Informações cadastradas do produto</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <i class="bi bi-box-seam me-2"></i>
+            Informações do Produto
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">ID</small>
+                    <h5>#{{ object.id }}</h5>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">Nome</small>
+                    <h5>{{ object.title }}</h5>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">Categoria</small>
+                    <h5>{{ object.category }}</h5>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">Marca</small>
+                    <h5>{{ object.brand }}</h5>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">Número de Série</small>
+                    <h5>{{ object.serie_number }}</h5>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">Quantidade em Estoque</small>
+                    <h5>{{ object.quantity }}</h5>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">Preço de Custo</small>
+                    <h5>R$ {{ object.cost_price }}</h5>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">Preço de Venda</small>
+                    <h5>R$ {{ object.selling_price }}</h5>
+                </div>
+
+                <div class="col-12">
+                    <small class="text-muted">Descrição</small>
+                    <p class="mb-0">{{ object.description }}</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer d-flex gap-2">
+
+            <a href="{% url 'products_list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Voltar
+            </a>
+
+            <a href="{% url 'products_update' object.id %}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i>
+                Editar
+            </a>
+
+            <a href="{% url 'products_delete' object.id %}" class="btn btn-danger">
+                <i class="bi bi-trash"></i>
+                Excluir
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
